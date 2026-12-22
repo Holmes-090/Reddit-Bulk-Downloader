@@ -1,189 +1,131 @@
+# Reddit and X Bulk Downloader
 
-⚠️ Note: This project is currently broken due to changes on Reddit’s side. Feel free to fork the repository and submit a fix if you’d like to help restore functionality.
+**v2.0.0-alpha.1 · Source release for Windows**
 
+**Upgrading from 1.x?** Version 2 imports browser exports and adds X Bookmarks. Use a new output folder for your first trial. Keep your existing downloads and settings. The [v1.2 Windows release](https://github.com/Holmes-090/Reddit-Bulk-Downloader/releases/tag/v1.2) remains available, although Reddit changes have disrupted its download method.
 
-# Reddit Saved Posts Media Downloader
+Reddit, X and browser changes can disrupt imports or downloads. Try a small batch before processing your full export. See the [release notes](CHANGELOG.md).
 
-A desktop tool for downloading and archiving media (images, GIFs, and videos) from your Reddit saved posts.
+Save images, GIFs and videos from **Reddit Saved** or **X Bookmarks**. Each post gets its own folder. The first file takes the folder name, and additional files get a space and a number starting at 2. The app skips text-only posts and saved comments.
 
-![Version](https://img.shields.io/badge/version-1.0-blue)
-![Python](https://img.shields.io/badge/python-3.7+-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+You sign in through your usual browser. The app reads a file you export, so it needs no browser extension, developer account, API key or login cookie.
 
-## Features
+> [!IMPORTANT]
+> **Keep your export private.** A HAR file is a log of what your browser loaded. Even a sanitized export can include private posts and temporary links. Save it outside the project folder and never attach it to a GitHub issue.
 
-- **Bulk Download** - Download all media from your saved Reddit posts at once
-- **Auto-Organization** - Each post is saved in its own folder with a clean filename
-- **Dark Mode UI** - Modern, easy-to-use graphical interface
-- **Pause & Resume** - Control your downloads with pause/resume/stop buttons
-- **Progress Tracking** - Real-time progress indicator and detailed logging
-- **Multi-Host Support** - Works with Reddit, Imgur, Redgifs, and other common hosts
-- **Gallery Support** - Properly handles Reddit gallery posts with multiple images
+## 1. Open the app on Windows
 
-## Installation
+Use a Windows desktop with internet access and enough space for your downloads. This release contains Python source. The app needs an internet connection for media requests even though it reads the export locally.
 
-download and run the latest release
+1. Install [Python 3.11.5 or newer](https://www.python.org/downloads/windows/) with Tk support. Python 3.12 is the recommended version for this alpha. Older Python releases cannot install the required Soup Sieve security fixes.
+2. Download the [2.0 alpha source ZIP](https://github.com/Holmes-090/Reddit-Bulk-Downloader/archive/refs/tags/v2.0.0-alpha.1.zip) from the pre-release and extract it. Open the folder containing `Bulk_Downloader.py` and choose **Open in Terminal**.
+3. Run these commands in PowerShell.
 
-or
-
-clone and run the build as described below:
-
-### Requirements
-- Python 3.7 or higher
-- pip (Python package manager)
-
-### Setup
-
-1. **Clone or download this repository**
-   ```bash
-   git clone https://github.com/Holmes-090/reddit-saved-downloader.git
-   cd reddit-saved-downloader
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pip install requests beautifulsoup4 pillow
-   ```
-
-3. **Run the application**
-   ```bash
-   python reddit_downloader.py
-   ```
-
-## Usage
-
-### Step 1: Get Your Reddit Saved Posts URL
-1. Log into Reddit in your web browser
-2. Navigate to your saved posts: `https://reddit.com/user/YOUR_USERNAME/saved/`
-3. Copy the URL from your browser's address bar
-
-### Step 2: Get Your Cookie Header String
-Your Reddit session cookie header is required to access your saved posts (just like being logged in).
-
-**IMPORTANT:** You need the complete **Cookie header string** from your browser, not individual cookie values.
-
-**Method 1: Using Browser Extension (Easiest)**
-1. Install a cookie browser extension (ex. "Cookie-Editor") for your browser
-2. While logged into Reddit, click the Cookie-Editor icon
-3. Click "Export" and choose "Header String" format
-4. Copy the exported string
-
-**Method 2: Using Browser DevTools**
-1. While logged into Reddit, press **F12** to open Developer Tools
-2. Go to the **Network** tab
-3. Refresh the page (F5)
-4. Click on any request to `reddit.com`
-5. Scroll down to **Request Headers**
-6. Find the **Cookie:** header
-7. Copy the entire value after "Cookie: " (everything on that line)
-
-**Example cookie header format:**
-```
-session=abc123...; token_v2=xyz789...; reddit_session=def456...
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe Bulk_Downloader.py
 ```
 
-The cookie string should contain multiple cookies separated by semicolons.
+The first two commands are for setup. Next time, run only the last command from the same folder.
 
-### Step 3: Download Your Media
-1. Paste your Reddit saved posts URL into the first field
-2. Paste your cookie header string into the second field
-3. Choose where to save your downloads 
-4. Click "Start Download"
-5. Use "Pause" or "Stop" if needed
+The setup installs Beautiful Soup and Soup Sieve for HTML, ijson for streaming HAR files, Requests for HTTPS downloads and imageio-ffmpeg for merging Reddit video and audio. The Windows wheel includes FFmpeg. No separate FFmpeg install is normally needed.
 
-## Security & Privacy
+## 2. Export your saved posts
 
-### Important Security Notes
+Sign in to Reddit or X **before** recording. Open your Reddit profile and select **Saved**, or open [X Bookmarks](https://x.com/i/bookmarks). Follow the instructions for your browser.
 
-- **Never share your cookies publicly** - Treat them like passwords. Anyone with your cookies can access your Reddit account.
-- **Cookies expire** - If downloads fail with authentication errors, get fresh cookies from your browser.
-- **Personal use only** - This tool is designed for downloading your own saved posts from your own account.
-- **Cookie handling** - Cookies are only used locally during the download session and are never stored or transmitted anywhere.
+### Google Chrome
 
-### Safety Considerations
+1. Press **F12** and select **Network**. Clear any filters.
+2. Look for the red recording circle in the top left. If it is gray, click it to start recording.
+3. Press **Ctrl + R** to reload the page. Leave the Network panel open.
+4. Scroll through the posts you want. Wait for each batch to load.
+5. Click the **Export HAR (sanitized)** download arrow in the Network toolbar. Save the `.har` file. Leave the option to include sensitive data off.
 
-- **Trusted sources only** - The tool downloads files from URLs in your saved posts. Only use this on accounts you trust and posts you've saved yourself.
-- **Copyright awareness** - Downloaded content may be copyrighted. Ensure you have the right to save and use the media.
-- **Filename sanitization** - Files are automatically saved with sanitized filenames to prevent system issues.
-- **Rate limiting** - The tool includes built-in delays to respect Reddit's servers.
+[Chrome’s guide to HAR exports](https://developer.chrome.com/docs/devtools/network/reference#save-as-har)
 
-## Troubleshooting
+### Mozilla Firefox
 
-### "Authentication failed" or "401/403 errors"
-- Your cookies may have expired. Get fresh cookies from your browser.
-- Make sure you copied the entire cookie header string.
-- Ensure you're logged into Reddit in the browser you're copying cookies from.
+1. Press **Ctrl + Shift + E** to open the Network Monitor. Firefox normally starts recording automatically.
+2. Press **Ctrl + R** to reload the page. Look for new rows in the request list. If recording is paused, resume it and reload again.
+3. Scroll through the posts you want. Wait for each batch to load.
+4. Right-click a request in the list and choose **Save All As HAR**. You can also find this option in the Network toolbar’s settings menu.
+5. Save the `.har` file somewhere private. It may include cookies or other account information.
 
-### "No saved items found"
-- Verify the URL points to your saved posts page.
-- Check that your cookies are from a logged-in session.
-- Make sure you actually have saved posts.
+[Firefox’s Network Monitor toolbar guide](https://source.firefox.dev/docs/devtools-user/network_monitor/toolbar/index.html)
 
-### Downloads are slow
-- This is normal for large batches. Use the pause feature if needed.
-- The tool includes rate limiting to avoid overloading Reddit's servers.
+## 3. Download the media
 
-### Some media files failed to download
-- Some external hosts may have removed the content.
-- Preview URLs sometimes fail - the tool will log which URLs failed.
-- You can check the log for specific error messages.
+1. Click **Choose file** and open your `.har` file. The app recognizes Reddit and X automatically.
+2. Choose an **Output folder** outside the project folder.
+3. Set **Post limit** to `10` for a trial or `0` for every post in the export. A gallery counts as one post. Text-only posts count toward the limit even when skipped.
+4. Click **Download media**. The **Activity** panel shows progress and any failures.
 
-## Supported Media Hosts
+Only posts captured in the file are available. You can pause, resume or stop. To retry, choose the same output folder. The app skips completed files and fills missing gallery positions.
 
-- Reddit (i.redd.it, v.redd.it)
-- Imgur
-- Redgifs
-- Gfycat (via Redgifs)
-- Direct image/video URLs (.jpg, .png, .gif, .mp4, .webp)
-
-## File Organization
-
-Downloads are organized as follows:
-```
-output_folder/
-├── Post_Title_1/
-│   ├── image1.jpg
-│   └── image2.png
-├── Post_Title_2/
-│   ├── 01_gallery_image1.jpg
-│   ├── 02_gallery_image2.jpg
-│   └── 03_gallery_image3.jpg
-└── Post_Title_3/
-    └── video.mp4
+```text
+Saved Media/
+  Mountain views/
+    Mountain views.jpg
+    Mountain views 2.png
+    Mountain views 3.gif
+  Sunrise timelapse/
+    Sunrise timelapse.mp4
+  .saved-media.sqlite3
 ```
 
-## Technical Details
+Keep `.saved-media.sqlite3` with your downloads. It matches post IDs to folders, including posts with identical titles. X posts use their text or post ID as the folder name.
 
-- **Language:** Python 3.7+
-- **GUI Framework:** tkinter (built into Python)
-- **Dependencies:** requests, beautifulsoup4, Pillow (optional, for high-quality UI icons)
-- **Download Method:** Direct HTTP requests (no Reddit API)
+File numbers follow the original gallery order, even if an attachment fails. When you retry an older download, the app keeps existing numbered files such as `01.jpg` and uses the folder name for new files.
 
-## Known Limitations
+## Limits and troubleshooting
 
-- Cannot download content from private/deleted posts
-- Some external hosts may block automated downloads
-- Reddit preview URLs sometimes return 403 errors (the tool tries alternative URLs)
-- Very old posts may have broken media links
+Use only exports you created and a trusted output folder. A pasted post URL or a list of links does not contain the media information the importer needs. For Reddit saved-export JSON, a gallery can have up to 1,000 positions. A stop or pause may take effect after the current network request or merge completes.
 
-## Disclaimer
+| Problem | What to try |
+| --- | --- |
+| Python or Tk is missing | Install the Windows Python distribution with Tcl/Tk, reopen PowerShell and repeat setup. |
+| File error | Choose a writable local folder with free space. Keep the index in place for retries. |
+| No posts recognized | Open Network **before** reloading Saved or Bookmarks. Wait for requests to appear, then export again. |
+| Posts or gallery images are missing | Scroll more slowly and try a smaller batch. Browsers may discard data during long recordings. |
+| A download fails with 401 or 403 | Try a fresh export. Links can expire, and some media may be private or deleted. |
+| A video has no sound | Some clips are silent. Check Activity for an audio merge warning. FFmpeg combines separate Reddit audio and video tracks when available. |
 
-This tool is intended for **personal archival use only**. 
+The app also accepts Reddit HTML and MHTML snapshots with original media links, Reddit listing or saved-export JSON, and X bookmark JSON with media details. Lists of post URLs alone are insufficient. External albums and streaming-only X videos are unsupported.
 
-- **Copyright:** Do not use this to download copyrighted content you do not own or have permission to save.
-- **Purpose:** Designed for users to create backups of their own saved posts.
-- **Terms of Service:** Use of this tool should comply with Reddit's Terms of Service.
-- **Liability:** The developer is not responsible for how this tool is used.
+## Privacy and support
+
+The app reads the export on your computer. It contacts media hosts to download files and resolve supported links. It does not upload the export, replay captured browser requests or send analytics. Media requests reveal your IP address and the requested URL to the host. For supported RedGIFs links, the app requests a temporary API token and looks up the clip ID. Post titles appear in Activity and folder names. The local SQLite index stores post IDs and folder names. Delete the export when you no longer need it.
+
+Open a GitHub issue in this repository. Include your browser, operating system, file type and a short description. Remove post titles, usernames, links and local paths from error messages. Never share your HAR file, cookies, media folder or download index.
+
+## Contributing
+
+Start with an issue describing the change, then open a focused pull request. Include a regression test with synthetic examples and run the checks below. Keep real exports, cookies, logs and downloaded media out of commits. Report sensitive problems privately to the maintainer.
+
+## Development
+
+After installing the dependencies, run the offline tests in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe Bulk_Downloader.py --self-test
+```
+
+The self-test needs a graphical desktop. It opens a hidden Tk window and checks FFmpeg discovery. The Windows workflow runs these checks without accessing Reddit or X.
+
+To build the Windows executable for personal testing, run the following commands. The result appears in `dist`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name "Reddit and X Bulk Downloader" --collect-all imageio_ffmpeg --hidden-import ijson.backends.yajl2_c --hidden-import ijson.backends.python Bulk_Downloader.py
+$check = Start-Process -FilePath ".\dist\Reddit and X Bulk Downloader.exe" -ArgumentList "--self-test" -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Packaged self-test failed" }
+```
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+[MIT](LICENSE). Third-party components have their own licenses. The source ZIP includes no third-party binaries. PyInstaller bundles Python, Tcl/Tk, dependencies and FFmpeg into the local executable. Before redistributing it, verify the included builds, provide applicable notices and licences, and address corresponding source requirements. See [FFmpeg redistribution guidance](https://ffmpeg.org/legal.html).
 
-## Acknowledgments
-
-- Built for the Reddit community
-- Uses BeautifulSoup for HTML parsing
-
----
-
-**Note:** This is an unofficial tool and is not affiliated with Reddit, Inc.
+Use this independent project only for media you have permission to save and follow the applicable service terms. It is unaffiliated with Reddit and X.

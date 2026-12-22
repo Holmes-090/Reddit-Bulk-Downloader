@@ -1,0 +1,5 @@
+beautifulsoup4>=4.12,<5
+soupsieve>=4.0,<5
+requests>=2.34.2,<3
+imageio-ffmpeg>=0.6,<1
+ijson>=3.3,<4

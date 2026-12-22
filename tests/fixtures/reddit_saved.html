@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Synthetic markup for offline tests. -->
+<html lang="en"><head><title>Example saved posts</title></head><body>
+<shreddit-app routename="profile_saved">
+<main id="feed">
+  <shreddit-post id="t3_img001" post-title="Normal image" permalink="/r/pics/comments/img001/normal_image/"
+    content-href="https://i.redd.it/aaa111.jpg" post-type="image" domain="i.redd.it">
+    <img src="https://styles.redditmedia.com/t5_x/styles/communityIcon_x.png" alt="icon">
+    <img src="https://preview.redd.it/aaa111.jpg?width=640&amp;format=pjpg&amp;s=sig1" alt="">
+  </shreddit-post>
+
+  <shreddit-post id="t3_vid001" post-title="Reddit video" permalink="/r/videos/comments/vid001/reddit_video/"
+    content-href="https://v.redd.it/vvv111" post-type="video" domain="v.redd.it"></shreddit-post>
+
+  <shreddit-post id="t3_gal001" post-title="Gallery complete" permalink="/r/pics/comments/gal001/gallery_complete/"
+    content-href="https://www.reddit.com/gallery/gal001" post-type="gallery" domain="reddit.com">
+    <gallery-carousel>
+      <ul>
+        <li><img src="https://preview.redd.it/g1.jpg?width=1080&amp;s=a"></li>
+        <li><img srcset="https://preview.redd.it/g2.jpg?width=320&amp;s=b 320w, https://preview.redd.it/g2.jpg?width=1080&amp;s=c 1080w"></li>
+        <li><img data-lazy-src="https://preview.redd.it/g3.gif?width=640&amp;format=mp4&amp;s=d"></li>
+      </ul>
+    </gallery-carousel>
+  </shreddit-post>
+
+  <shreddit-post id="t3_gal002" post-title="Gallery lazy" permalink="/r/pics/comments/gal002/gallery_lazy/"
+    content-href="https://www.reddit.com/gallery/gal002" post-type="gallery" domain="reddit.com">
+    <gallery-carousel><ul>
+      <li><img src="https://preview.redd.it/h1.jpg?s=a"></li>
+      <li><img src="https://preview.redd.it/h2.jpg?s=b"></li>
+      <li><img alt="not loaded yet"></li>
+    </ul></gallery-carousel>
+  </shreddit-post>
+
+  <shreddit-post id="t3_gif001" post-title="Animated gif" permalink="/r/gifs/comments/gif001/animated_gif/"
+    content-href="https://i.redd.it/ggg111.gif" post-type="image" domain="i.redd.it"></shreddit-post>
+
+  <shreddit-post id="t3_rgs001" post-title="Redgifs post" permalink="/r/example/comments/rgs001/redgifs_post/"
+    content-href="https://www.redgifs.com/watch/somegifname" post-type="link" domain="redgifs.com">
+    <shreddit-embed html='&lt;iframe src="https://www.redgifs.com/ifr/somegifname" width="640"&gt;&lt;/iframe&gt;'></shreddit-embed>
+  </shreddit-post>
+
+  <shreddit-post id="t3_ext001" post-title="External link" permalink="/r/news/comments/ext001/external_link/"
+    content-href="https://example.com/article" post-type="link" domain="example.com">
+    <img src="https://external-preview.redd.it/eee.jpg?auto=webp&amp;s=x">
+  </shreddit-post>
+
+  <shreddit-post id="t3_xps001" post-title="Crosspost" permalink="/r/other/comments/xps001/crosspost/"
+    content-href="https://www.reddit.com/r/pics/comments/org001/original/" post-type="crosspost" domain="reddit.com">
+    <shreddit-post id="t3_org001" post-title="Original" permalink="/r/pics/comments/org001/original/"
+      content-href="https://i.redd.it/orig11.jpg" post-type="image" domain="i.redd.it">
+      <img src="https://preview.redd.it/orig11.jpg?width=640&amp;s=z">
+    </shreddit-post>
+  </shreddit-post>
+
+  <shreddit-post id="t3_txt001" post-title="Text post" permalink="/r/AskReddit/comments/txt001/text_post/"
+    post-type="text" domain="self.AskReddit"></shreddit-post>
+
+  <shreddit-post post-title="Malformed: no id" permalink="/r/x/comments/zzz/"></shreddit-post>
+  <shreddit-post id="t3_ad0001" promoted="" post-title="Ad" permalink="/r/ad/comments/ad0001/ad/"></shreddit-post>
+</main>
+</shreddit-app>
+</body></html>
