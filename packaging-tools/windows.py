@@ -65,6 +65,18 @@ def package(exe, helper, out):
                     z.write(f, f.relative_to(folder).as_posix())
 
 
+def verification_environment(source):
+    # os.environ on Windows normalizes keys, but a plain dict is case sensitive.
+    env = {key.upper(): value for key, value in source.items()
+           if not key.upper().startswith(("PYTHON", "IMAGEIO_", "VIRTUAL_ENV", "TCL_", "TK_"))}
+    root = env.get("SYSTEMROOT") or env.get("WINDIR")
+    if not root:
+        raise RuntimeError("Windows verification requires SystemRoot or windir")
+    env["SYSTEMROOT"] = root
+    env["PATH"] = str(Path(root) / "System32")
+    return env
+
+
 def verify(out):
     import imageio_ffmpeg
     full_ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -80,9 +92,7 @@ def verify(out):
         for source, file in [("color=red:s=64x64", "video.mp4"), ("sine=frequency=330", "audio.mp4")]:
             subprocess.run([full_ffmpeg, "-loglevel", "error", "-f", "lavfi", "-i", source,
                             "-t", "0.25", str(fixtures / file)], check=True, timeout=30)
-        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(
-            ("PYTHON", "IMAGEIO_", "VIRTUAL_ENV", "TCL_", "TK_"))}
-        env["PATH"] = str(Path(env["SystemRoot"]) / "System32")
+        env = verification_environment(os.environ)
         subprocess.run([str(folder / (APP + ".exe")), "--self-test"], env=env, cwd=folder,
                        check=True, timeout=120)
         subprocess.run([full_ffmpeg, "-loglevel", "error", "-i", str(fixtures / "result.mp4"),
@@ -107,5 +117,5 @@ if __name__ == "__main__":
     package(exe, ROOT / "media-tool", out)
     verify(out)
     out.with_suffix(".zip.sha256").write_text(
-        hashlib.sha256(out.read_bytes()).hexdigest() + "  " + ASSET + "\n", encoding="ascii")
+        hashlib.sha256(out.read_bytes()).hexdigest() + "  " + ASSET + "\n", encoding="ascii", newline="\n")
     print("Verified ZIP, Tk startup, HAR and HTML parsers, and merged audio and video.")

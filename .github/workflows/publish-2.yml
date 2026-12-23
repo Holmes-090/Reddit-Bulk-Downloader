@@ -89,7 +89,7 @@ jobs:
           head_of() { gh api "$repo/git/ref/heads/$1" --jq .object.sha; }
           test "$(head_of publish/v2.0.0)" = "$GITHUB_SHA"
           test "$(head_of main)" = "3dae540d5620341e78ed17b64a6ffbdcb50ef4f4"
-          test "$(gh api "$repo/commits/$GITHUB_SHA" --jq '.parents[0].sha')" = "69d6d8891b87572cee6562207a8fb8879038151b"
+          test "$(gh api "$repo/commits/$GITHUB_SHA" --jq '.parents[0].sha')" = "55562a341aa568ce2d71d70de402f25e74f489a3"
           test "$(gh api "$repo/releases/tags/v1.2" --jq .tag_name)" = v1.2
           test "$(gh api "$repo/git/matching-refs/tags/v2.0.0" --jq '[.[] | select(.ref=="refs/tags/v2.0.0")] | length')" = 0
           gh api "$repo/contents/packaging-tools/Release.md?ref=$GITHUB_SHA" --jq .content | base64 --decode > notes.md
