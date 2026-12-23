@@ -129,3 +129,31 @@ class ReleaseChecks(unittest.TestCase):
         with self.assertRaises(OSError):
             archive.archive([], self.root, noop, noop, noop)
         self.assertEqual(target.stat().st_size, 0)
+
+
+class PackagedHelper(unittest.TestCase):
+    def test_portable_build_only_uses_its_own_helper(self):
+        with TemporaryDirectory() as root:
+            exe = Path(root) / "Reddit and X Bulk Downloader.exe"
+            helper = exe.parent / "tools" / "ffmpeg.exe"
+            with patch("sys.executable", str(exe)), patch("sys.frozen", True, create=True):
+                self.assertIsNone(archive.ffmpeg_path())
+                helper.parent.mkdir()
+                helper.touch()
+                self.assertEqual(Path(archive.ffmpeg_path()), helper.resolve())
+
+    def test_missing_helper_keeps_video(self):
+        mp4 = bytes([0, 0, 0, 24]) + b"ftypisom" + bytes(32)
+        manifest = b"""<MPD><Period>
+        <AdaptationSet contentType="video"><Representation><BaseURL>video.mp4</BaseURL></Representation></AdaptationSet>
+        <AdaptationSet contentType="audio"><Representation><BaseURL>audio.mp4</BaseURL></Representation></AdaptationSet>
+        </Period></MPD>"""
+        result = reply(manifest)
+        result.url = "https://v.redd.it/test/DASHPlaylist.mpd"
+        messages = []
+        with TemporaryDirectory() as root, patch("archive.ffmpeg_path", return_value=None), \
+                patch("archive.requests.get", side_effect=[result, reply(mp4), reply(mp4)]):
+            media, ext = archive.dash(result.url, Path(root), noop, messages.append)
+            self.assertEqual(ext, ".mp4")
+            self.assertEqual(media.read_bytes(), mp4)
+            self.assertIn("Saving video only", messages[-1])

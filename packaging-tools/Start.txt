@@ -1,0 +1,12 @@
+Reddit and X Bulk Downloader 2.0.0 | Windows x64
+
+Extract the whole ZIP to a new folder. Open Reddit and X Bulk Downloader.exe.
+Keep tools/ffmpeg.exe alongside the app in its tools folder for Reddit audio.
+No Python installation is required.
+
+Select How to export in the app. Use your own Reddit Saved or X Bookmarks
+capture, choose a private output folder, and try a post limit of 10 first.
+Use only media you have permission to save. Never share your HAR or index.
+
+The licenses folder and FFmpeg source archive are for reference.
+https://github.com/Holmes-090/Reddit-Bulk-Downloader

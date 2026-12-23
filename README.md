@@ -1,10 +1,6 @@
 # Reddit and X Bulk Downloader
 
-**v2.0.0-alpha.1 · Source release for Windows**
-
-**Upgrading from 1.x?** Version 2 imports browser exports and adds X Bookmarks. Use a new output folder for your first trial. Keep your existing downloads and settings. The [v1.2 Windows release](https://github.com/Holmes-090/Reddit-Bulk-Downloader/releases/tag/v1.2) remains available, although Reddit changes have disrupted its download method.
-
-Reddit, X and browser changes can disrupt imports or downloads. Try a small batch before processing your full export. See the [release notes](CHANGELOG.md).
+[**Download 2.0.0 for Windows x64 (ZIP)**](https://github.com/Holmes-090/Reddit-Bulk-Downloader/releases/download/v2.0.0/Reddit-and-X-Bulk-Downloader-2.0.0-Windows-x64.zip) · [Release notes](CHANGELOG.md)
 
 Save images, GIFs and videos from **Reddit Saved** or **X Bookmarks**. Each post gets its own folder. The first file takes the folder name, and additional files get a space and a number starting at 2. The app skips text-only posts and saved comments.
 
@@ -15,11 +11,18 @@ You sign in through your usual browser. The app reads a file you export, so it n
 
 ## 1. Open the app on Windows
 
-Use a Windows desktop with internet access and enough space for your downloads. This release contains Python source. The app needs an internet connection for media requests even though it reads the export locally.
+1. Download the Windows x64 ZIP above. Choose **Extract All** and open **Reddit and X Bulk Downloader.exe** inside the extracted folder. No Python setup is required.
+2. Keep the **tools** folder beside the EXE for Reddit audio merging. The included FFmpeg source archive is for reference.
+3. Click **How to export** in the app or follow [step 2](#2-export-your-saved-posts). This portable Windows 10/11 build is unsigned. Download it only from this project's releases.
 
-1. Install [Python 3.11.5 or newer](https://www.python.org/downloads/windows/) with Tk support. Python 3.12 is the recommended version for this alpha. Older Python releases cannot install the required Soup Sieve security fixes.
-2. Download the [2.0 alpha source ZIP](https://github.com/Holmes-090/Reddit-Bulk-Downloader/archive/refs/tags/v2.0.0-alpha.1.zip) from the pre-release and extract it. Open the folder containing `Bulk_Downloader.py` and choose **Open in Terminal**.
-3. Run these commands in PowerShell.
+**Upgrading from 1.x?** Keep your old downloads and use a fresh output folder for your first batch. The [v1.2 release](https://github.com/Holmes-090/Reddit-Bulk-Downloader/releases/tag/v1.2) remains available, although Reddit changes disrupted its download method.
+
+<details>
+<summary>Developers: run the Python source instead</summary>
+
+1. Install [Python 3.11.5 or newer](https://www.python.org/downloads/windows/) with Tk support. The Windows build uses Python 3.12.
+2. Extract the source archive and open the folder containing `Bulk_Downloader.py` in PowerShell.
+3. Run these commands.
 
 ```powershell
 python -m venv .venv
@@ -30,6 +33,8 @@ python -m venv .venv
 The first two commands are for setup. Next time, run only the last command from the same folder.
 
 The setup installs Beautiful Soup and Soup Sieve for HTML, ijson for streaming HAR files, Requests for HTTPS downloads and imageio-ffmpeg for merging Reddit video and audio. The Windows wheel includes FFmpeg. No separate FFmpeg install is normally needed.
+
+</details>
 
 ## 2. Export your saved posts
 
@@ -90,7 +95,7 @@ Use only exports you created and a trusted output folder. A pasted post URL or a
 | No posts recognized | Open Network **before** reloading Saved or Bookmarks. Wait for requests to appear, then export again. |
 | Posts or gallery images are missing | Scroll more slowly and try a smaller batch. Browsers may discard data during long recordings. |
 | A download fails with 401 or 403 | Try a fresh export. Links can expire, and some media may be private or deleted. |
-| A video has no sound | Some clips are silent. Check Activity for an audio merge warning. FFmpeg combines separate Reddit audio and video tracks when available. |
+| A video has no sound | Keep the extracted tools folder with the app. Some clips are silent. Check Activity for an audio merge warning. FFmpeg combines separate Reddit audio and video tracks when available. |
 
 The app also accepts Reddit HTML and MHTML snapshots with original media links, Reddit listing or saved-export JSON, and X bookmark JSON with media details. Lists of post URLs alone are insufficient. External albums and streaming-only X videos are unsupported.
 
@@ -115,17 +120,22 @@ After installing the dependencies, run the offline tests in PowerShell.
 
 The self-test needs a graphical desktop. It opens a hidden Tk window and checks FFmpeg discovery. The Windows workflow runs these checks without accessing Reddit or X.
 
-To build the Windows executable for personal testing, run the following commands. The result appears in `dist`.
+### Reproduce the Windows build
+
+The [Windows release workflow](.github/workflows/publish-2.yml) builds a separate, file-only FFmpeg from a pinned upstream commit. To reproduce locally, run `bash packaging-tools/ffmpeg.sh` on Ubuntu 24.04 with Git, make, gcc-mingw-w64-x86-64 and binutils-mingw-w64-x86-64. Copy the resulting `media-tool` directory into the project root on Windows. From a fresh checkout with 64-bit Python 3.12, run the following commands in PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install pyinstaller
-.\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name "Reddit and X Bulk Downloader" --collect-all imageio_ffmpeg --hidden-import ijson.backends.yajl2_c --hidden-import ijson.backends.python Bulk_Downloader.py
-$check = Start-Process -FilePath ".\dist\Reddit and X Bulk Downloader.exe" -ArgumentList "--self-test" -Wait -PassThru
-if ($check.ExitCode -ne 0) { throw "Packaged self-test failed" }
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes -r packaging-tools/windows.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe packaging-tools/windows.py
 ```
+
+The build verifies the extracted app with synthetic video and audio before writing the ZIP checksum in `dist`. Local builds do not publish. The one-time publication workflow is restricted to the maintainer's push to `publish/v2.0.0` in the original repository. It checks the expected base and refuses to overwrite the stable tag.
 
 ## License
 
-[MIT](LICENSE). Third-party components have their own licenses. The source ZIP includes no third-party binaries. PyInstaller bundles Python, Tcl/Tk, dependencies and FFmpeg into the local executable. Before redistributing it, verify the included builds, provide applicable notices and licences, and address corresponding source requirements. See [FFmpeg redistribution guidance](https://ffmpeg.org/legal.html).
+[MIT](LICENSE) for this application. Third-party components retain their own terms. The portable ZIP includes notices, the matching FFmpeg source and build script, and a separate replaceable FFmpeg executable. The imageio-ffmpeg package is used for Python source runs and test generation only. See [FFmpeg licensing](https://ffmpeg.org/legal.html).
 
 Use this independent project only for media you have permission to save and follow the applicable service terms. It is unaffiliated with Reddit and X.

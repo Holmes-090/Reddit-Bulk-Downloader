@@ -6,6 +6,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
@@ -92,6 +93,10 @@ def stream(url, target, check):
 
 
 def ffmpeg_path():
+    if getattr(sys, "frozen", False):
+        # Only use the helper shipped in this release, never the current directory.
+        helper = Path(sys.executable).resolve().parent / "tools" / "ffmpeg.exe"
+        return str(helper) if helper.is_file() else None
     try:
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()

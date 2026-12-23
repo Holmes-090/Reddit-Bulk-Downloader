@@ -15,7 +15,7 @@ from archive import Cancelled, archive
 from posts import read_file
 
 TITLE = "Reddit and X Bulk Downloader"
-VERSION = "2.0.0-alpha.1"
+VERSION = "2.0.0"
 EXPORT_HELP = (
     "1. Open your Reddit Saved page or X Bookmarks in your browser.\n\n"
     "2. In Chrome or Edge, press F12 and select Network. In Firefox, press Ctrl+Shift+E. "
@@ -261,7 +261,20 @@ if __name__ == "__main__":
         app = App(window)
         window.update()
         window.destroy()
-        sys.exit(0 if ffmpeg_path() else 1)
+        from io import BytesIO
+        import ijson
+        from archive import combine
+        from posts import html_posts
+        example = '<shreddit-post id="t3_demo" content-href="https://i.redd.it/test.jpg"/>'
+        if (list(ijson.items(BytesIO(b'{"x":[1]}'), "x.item")) != [1]
+                or not list(html_posts(example)) or not ffmpeg_path()):
+            sys.exit(1)
+        if getattr(sys, "frozen", False):
+            # Synthetic video and audio are only supplied during packaging checks.
+            fixtures = Path(sys.executable).resolve().parent / "self-test"
+            if fixtures.is_dir() and not (fixtures / "result.mp4").exists():
+                combine(fixtures / "video.mp4", fixtures / "audio.mp4", fixtures / "result.mp4")
+        sys.exit(0)
     else:
         App(window)
         window.mainloop()
